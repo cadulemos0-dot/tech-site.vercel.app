@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tech World Startup</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#0b0f1a;
+  --card:#121826;
+  --accent:#6366f1;
+  --accent2:#22c55e;
+  --text:#e5e7eb;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  background:linear-gradient(180deg,#0b0f1a,#020617);
+  color:var(--text);
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  padding:20px;
+  position:sticky;
+  top:0;
+  backdrop-filter:blur(10px);
+}
+
+.logo{font-weight:700;font-size:18px}
+
+.hero{
+  text-align:center;
+  padding:80px 20px;
+}
+
+.hero h1{
+  font-size:42px;
+  background:linear-gradient(90deg,#6366f1,#22c55e);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.hero p{opacity:.7;margin:15px 0}
+
+.btn{
+  padding:12px 20px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:var(--accent);
+  color:#fff;
+  margin:5px;
+}
+
+.container{max-width:1100px;margin:auto;padding:40px 20px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:var(--card);
+  padding:25px;
+  border-radius:16px;
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-8px) scale(1.02);
+}
+
+.section-title{
+  font-size:24px;
+  margin-bottom:20px;
+}
+
+#chatbot{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:280px;
+  background:var(--card);
+  border-radius:12px;
+  overflow:hidden;
+}
+
+#chatbot header{
+  padding:10px;
+  background:var(--accent);
+}
+
+#chatbot input{
+  width:100%;
+  border:none;
+  padding:10px;
+  outline:none;
+}
+
+#chatlog{
+  height:150px;
+  overflow:auto;
+  padding:10px;
+  font-size:14px;
+}
+
+footer{
+  text-align:center;
+  padding:30px;
+  opacity:.6;
+}
+
+canvas{
+  position:fixed;
+  top:0;left:0;
+  z-index:-1;
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<header>
+  <div class="logo">🚀 Tech Startup</div>
+  <button class="btn" onclick="login()">Entrar</button>
+</header>
+
+<section class="hero">
+  <h1>O Futuro da Tecnologia Começa Aqui</h1>
+  <p>Aprenda, explore e descubra sua área ideal na tecnologia</p>
+  <button class="btn" onclick="scrollToSection()">Começar</button>
+</section>
+
+<div class="container" id="main">
+
+<div>
+  <h2 class="section-title">🧠 Descubra sua área</h2>
+  <button class="btn" onclick="quiz()">Fazer Quiz</button>
+  <p id="quizResult"></p>
+</div>
+
+<div>
+  <h2 class="section-title">💻 Áreas Tech</h2>
+  <div class="grid">
+    <div class="card">🤖 IA - Automação e inteligência</div>
+    <div class="card">🔐 Cyber - Segurança digital</div>
+    <div class="card">🌐 Web - Sites e apps</div>
+  </div>
+</div>
+
+<div>
+  <h2 class="section-title">📰 Tendências</h2>
+  <div id="news"></div>
+</div>
+
+</div>
+
+<div id="chatbot">
+  <header>🤖 Assistente</header>
+  <div id="chatlog"></div>
+  <input placeholder="Digite algo..." onkeydown="chat(event)">
+</div>
+
+<footer>
+<p>Startup Tech © 2026</p>
+</footer>
+
+<script>
+
+/* LOGIN */
+function login(){
+  let name = prompt('Seu nome')
+  if(name) localStorage.setItem('user',name)
+}
+
+/* QUIZ */
+function quiz(){
+  let r = prompt('Você prefere: criar, proteger ou analisar?')
+  let result = ''
+  if(r==='criar') result='Desenvolvedor Web 💻'
+  else if(r==='proteger') result='Cybersegurança 🔐'
+  else result='Inteligência Artificial 🤖'
+  document.getElementById('quizResult').innerText = result
+}
+
+/* NEWS */
+async function loadNews(){
+  let res = await fetch('https://api.spaceflightnewsapi.net/v3/articles')
+  let data = await res.json()
+  document.getElementById('news').innerHTML = data.slice(0,3)
+    .map(n=>`<div class='card'>${n.title}</div>`).join('')
+}
+
+/* CHATBOT SIMPLES */
+function chat(e){
+  if(e.key==='Enter'){
+    let input=e.target.value
+    let log=document.getElementById('chatlog')
+    log.innerHTML+=`<div>Você: ${input}</div>`
+
+    let resposta = 'Interessante! Continue explorando tecnologia 🚀'
+    if(input.includes('ia')) resposta='IA está dominando o mercado!'
+
+    log.innerHTML+=`<div>Bot: ${resposta}</div>`
+    e.target.value=''
+    log.scrollTop=log.scrollHeight
+  }
+}
+
+/* SCROLL */
+function scrollToSection(){
+  document.getElementById('main').scrollIntoView({behavior:'smooth'})
+}
+
+/* PARTICLES */
+const c=document.getElementById('bg')
+const ctx=c.getContext('2d')
+c.width=window.innerWidth
+c.height=window.innerHeight
+
+let p=[]
+for(let i=0;i<80;i++){
+  p.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2})
+}
+
+function draw(){
+  ctx.clearRect(0,0,c.width,c.height)
+  ctx.fillStyle='#6366f1'
+  p.forEach(e=>{
+    ctx.beginPath()
+    ctx.arc(e.x,e.y,e.r,0,Math.PI*2)
+    ctx.fill()
+    e.y+=0.3
+    if(e.y>c.height)e.y=0
+  })
+  requestAnimationFrame(draw)
+}
+draw()
+
+loadNews()
+
+</script>
+
+</body>
+</html>
